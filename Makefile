@@ -1,13 +1,16 @@
 #
 CXX      = c++
-CXXFLAGS += -g -O3 -Wall -Wextra -Wpedantic -std=gnu++17 -fpermissive -MMD -MD -pthread
+CXXFLAGS += -g -O3 -Wall -Wextra -Wpedantic -std=gnu++17 -fpermissive -MMD -pthread
 LIBS     += -lpthread -lmosquitto -lSoapySDR -lliquid
-LDFLAGS  += -g -L/usr/local/lib
+LDFLAGS  += -g
 
 ifeq ($(shell uname -s),Darwin)
-	CFLAGS+= -I/opt/homebrew/include -Wno-gnu-zero-variadic-macro-arguments
-	CXXFLAGS+= -I/opt/homebrew/include -Wno-gnu-zero-variadic-macro-arguments
-	LDFLAGS+= -L/opt/homebrew/lib
+	HOMEBREW_PREFIX := $(shell brew --prefix 2>/dev/null)
+	ifneq ($(HOMEBREW_PREFIX),)
+		CPPFLAGS += -isystem $(HOMEBREW_PREFIX)/include
+		LDFLAGS  += -L$(HOMEBREW_PREFIX)/lib
+	endif
+	CXXFLAGS += -Wno-gnu-zero-variadic-macro-arguments
 endif
 
 CXXSRCS = $(wildcard *.cpp)
@@ -20,7 +23,7 @@ MMDVM-Multi:	$(CXXOBJS)
 		$(CXX) $(CXXOBJS) $(LDFLAGS) $(LIBS) -o MMDVM-Multi
 
 %.o: %.cpp
-		$(CXX) $(CXXFLAGS) -c -o $@ $<
+		$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
 -include $(CXXDEPS)
 
 MMDVM-Multi.o: GitVersion.h FORCE
