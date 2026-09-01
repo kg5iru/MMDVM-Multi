@@ -18,3 +18,20 @@ x64
 *.kdev4
 GitVersion.h
 MMDVM-Multi
+
+.DS_Store
+
+# Local configuration, credentials, and backup artifacts
+*.local.ini
+*.private.ini
+*.orig
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.key
+*.pem
+*.p12
+*.pfx
+id_*
